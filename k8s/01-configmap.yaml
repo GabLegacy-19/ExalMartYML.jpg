@@ -1,0 +1,9 @@
+# ConfigMap: configuracion NO sensible
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: exalmar-config
+  namespace: exalmar
+data:
+  DB_HOST: postgres          # nombre del Service de PostgreSQL
+  POSTGRES_DB: postgres

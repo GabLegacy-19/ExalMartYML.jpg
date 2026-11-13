@@ -1,0 +1,4 @@
+.env
+gitea/gitea-data/
+k8s/secret.yaml
+*.log

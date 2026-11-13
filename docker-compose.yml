@@ -1,0 +1,65 @@
+name: exalmar
+
+services:
+  db:
+    image: postgres:15
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: postgres            # Odoo exige que esta BD se llame "postgres"
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - pg_data:/var/lib/postgresql/data      # volumen persistente
+    networks: [backend]                        # solo red interna: nadie de afuera llega a la BD
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+
+  odoo:
+    build: ./odoo
+    image: exalmar-odoo:1.0
+    restart: unless-stopped
+    depends_on: [db]
+    environment:
+      HOST: db
+      USER: ${POSTGRES_USER}
+      PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "8069:8069"
+    volumes:
+      - odoo_data:/var/lib/odoo                # archivos adjuntos y sesiones
+    networks: [frontend, backend]
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1G
+
+  metabase:
+    build: ./metabase
+    image: exalmar-metabase:1.0
+    restart: unless-stopped
+    depends_on: [db]
+    ports:
+      - "3000:3000"
+    volumes:
+      - metabase_data:/metabase-data
+    networks: [frontend, backend]
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1G
+
+networks:
+  frontend: {}                 # red con salida hacia el host (para abrir en el navegador)
+  backend:
+    internal: true             # red interna aislada, sin acceso a internet ni al exterior
+
+volumes:
+  pg_data:
+  odoo_data:
+  metabase_data:
