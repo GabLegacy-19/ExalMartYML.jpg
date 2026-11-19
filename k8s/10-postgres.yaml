@@ -17,7 +17,7 @@ metadata:
 spec:
   replicas: 1
   strategy:
-    type: Recreate            # el volumen solo lo puede usar un pod a la vez
+    type: Recreate
   selector:
     matchLabels: {app: postgres}
   template:

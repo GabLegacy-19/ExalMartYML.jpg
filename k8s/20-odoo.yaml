@@ -26,10 +26,10 @@ spec:
       imagePullSecrets:
         - name: gitea-reg
       securityContext:
-        fsGroup: 101           # usuario "odoo" dentro de la imagen
+        fsGroup: 101
       containers:
         - name: odoo
-          # CAMBIA la IP por la de tu VM de control
+          # Inges cambien por su ip si quieren ser la VM MASTER XD
           image: 192.168.1.10:3000/exalmar/odoo-exalmar:1.0
           ports:
             - containerPort: 8069

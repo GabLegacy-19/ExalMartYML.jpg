@@ -29,7 +29,7 @@ spec:
         fsGroup: 2000
       containers:
         - name: metabase
-          # CAMBIA la IP por la de tu VM de control
+          # Inges cambien por su ip si quieren ser la VM MASTER XD
           image: 192.168.1.10:3000/exalmar/metabase-exalmar:1.0
           ports:
             - containerPort: 3000

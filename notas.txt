@@ -1,0 +1,15 @@
+Base de datos Odoo
+Master Password: admin
+Database Name: exalmar
+Email: admin@exalmar.com
+Password: 12345
+
+MetaBase de datos Odoo
+Email: admin@exalmar.com
+Password: 12345_@gabriel
+
+Cuando se activen apps en Odoo, tambien hay que sincronizar la base de datos de MetaBase, para que pueda leer las tablas de Odoo y evitar problemas.
+En Metabase, abre el menú de configuración (el engranaje, arriba a la derecha) y entra a Configuración de administración.
+Ve a Bases de datos y abre Odoo Exalmar.
+Pulsa Sincronizar esquema de base de datos ahora.
+Espera uno o dos minutos y vuelve a la base: las tablas nuevas ya estarán.
