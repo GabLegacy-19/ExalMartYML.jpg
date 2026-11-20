@@ -8,6 +8,40 @@ MetaBase de datos Odoo
 Email: admin@exalmar.com
 Password: 12345_@gabriel
 
+GITEA:
+email: exalmart@example.com
+pass: F7RPrzcP5CaG8uT
+3. Qué poner en Gitea (instalación inicial)
+Campo	Valor
+Base de datos	SQLite3
+Dominio del servidor	registro.exalmar.local
+URL base	http://registro.exalmar.local:3000
+
+Yardy es el Worker 1
+Renzito es el Worker 2
+Al cambiar de red tener en cuenta:
+Archivos
+k8s/
+20-odoo.yaml
+30-metabase.yaml
+registries.yaml
+
+Para comunicacion del cluster con la VM de control
+curl -sfL https://get.k3s.io | sh -s - server --cluster-init \
+  --write-kubeconfig-mode 644 --tls-san 192.168.1.10 (Cambiar IP)
+
+curl -sfL https://get.k3s.io | sh -s - server --cluster-init \
+  --write-kubeconfig-mode 644 \
+  --tls-san 192.168.18.43 \
+  --node-ip 192.168.18.43 \
+  --advertise-address 192.168.18.43
+
+sudo cat /var/lib/rancher/k3s/server/node-token
+
+En las VM Worker 1 y 2 (con tu IP y tu token):
+curl -sfL https://get.k3s.io | K3S_URL=https://192.168.18.43:6443 \
+  K3S_TOKEN=EL_TOKEN sh -
+
 Cuando se activen apps en Odoo, tambien hay que sincronizar la base de datos de MetaBase, para que pueda leer las tablas de Odoo y evitar problemas.
 En Metabase, abre el menú de configuración (el engranaje, arriba a la derecha) y entra a Configuración de administración.
 Ve a Bases de datos y abre Odoo Exalmar.
