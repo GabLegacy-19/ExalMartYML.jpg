@@ -31,7 +31,6 @@ Username for : Gabriel
 Password for : 12345
 
 
-
 MAQUINAS IP TailScale:
 CONTROL: 100.101.176.109
 Worker 1: 100.91.166.75
@@ -123,10 +122,35 @@ Token nodo 1: jtihRVrqSzY4ynRF5G2H9M4AHKgmNhaFCnvSZt2y
 RANCHER ACCOUNT
 email: admin
 pass: nPWmMfQILKIIxU2n
+100.89.227.28 rancher.exalmar.test
 https://rancher.exalmar.test
 
-Cuando se activen apps en Odoo, tambien hay que sincronizar la base de datos de MetaBase, para que pueda leer las tablas de Odoo y evitar problemas.
-En Metabase, abre el menú de configuración (el engranaje, arriba a la derecha) y entra a Configuración de administración.
-Ve a Bases de datos y abre Odoo Exalmar.
-Pulsa Sincronizar esquema de base de datos ahora.
-Espera uno o dos minutos y vuelve a la base: las tablas nuevas ya estarán.
+**************************
+GRAFANA ACCOUNT
+user: admin
+pass: tfe5ifrYGgV7BWsRXQkd1brRewSR0xwiwqeIDOjd
+
+**************************
+Keycloack
+user: admin-lab
+pass: f22a93d2ad8c5ad8c417fc7529984cd0e19d0ccc99662b4a
+
+LECTOR-LAB Y GITEA
+user: lector-lab
+email: lector-lab@exalmar.test
+pass: 123456
+
+Secreto de cliente: rQobzhpPX5fPSPlmvKlJ2FFHeSdi7mcu7HswtruaDNunl5CrmblJH8m1DxHdHeEegaPjeGLMjKQauGkU8CCagJ
+
+**************************
+FASE 6 pruebas:
+Encender Prometehus: sudo k3s kubectl -n monitoring port-forward svc/monitor-prometheus 19090:9090
+
+Prometheus, dejar fuera de servicio a Odoo en desarrollo
+REPLICAS_DEV=$(sudo k3s kubectl -n exalmar-dev get deployment odoo -o jsonpath='{.spec.replicas}')
+echo "Réplicas originales: $REPLICAS_DEV"
+
+sudo k3s kubectl -n exalmar-dev scale deployment/odoo --replicas=0
+
+sudo k3s kubectl -n exalmar-dev scale deployment/odoo --replicas="$REPLICAS_DEV"
+sudo k3s kubectl -n exalmar-dev rollout status deployment/odoo --timeout=180s
