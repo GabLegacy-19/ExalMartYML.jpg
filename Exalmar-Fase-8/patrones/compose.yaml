@@ -1,0 +1,64 @@
+name: exalmar-fase8-patrones
+services:
+  gateway:
+    image: traefik:v3.8.0
+    command:
+      - --entrypoints.lab.address=:8080
+      - --providers.file.filename=/etc/traefik/rutas.yaml
+      - --accesslog=true
+    ports: ["127.0.0.1:18088:8080"]
+    volumes:
+      - ./rutas.yaml:/etc/traefik/rutas.yaml:ro
+    depends_on: [api]
+    mem_limit: 128m
+
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "32mb", "--maxmemory-policy", "allkeys-lru"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    mem_limit: 96m
+
+  rabbit:
+    image: rabbitmq:4.2.9-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: exalmar_lab
+      RABBITMQ_DEFAULT_PASS: ${RABBIT_PASSWORD:?Ejecuta preparar.sh}
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 8s
+      timeout: 6s
+      retries: 15
+    # hostname estable para que un contenedor recreado use el mismo directorio.
+    hostname: rabbit
+    volumes:
+      - rabbit-datos:/var/lib/rabbitmq
+    mem_limit: 512m
+
+  api:
+    build: .
+    image: exalmar-fase8-indicadores:1.0
+    environment:
+      RABBIT_PASSWORD: ${RABBIT_PASSWORD:?Ejecuta preparar.sh}
+    depends_on:
+      rabbit: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    mem_limit: 128m
+
+  worker:
+    profiles: [worker]
+    image: exalmar-fase8-indicadores:1.0
+    command: ["python", "-u", "servicio.py", "worker"]
+    environment:
+      RABBIT_PASSWORD: ${RABBIT_PASSWORD:?Ejecuta preparar.sh}
+    depends_on:
+      api: {condition: service_started}
+      rabbit: {condition: service_healthy}
+    restart: "on-failure:3"
+    mem_limit: 128m
+
+volumes:
+  rabbit-datos:

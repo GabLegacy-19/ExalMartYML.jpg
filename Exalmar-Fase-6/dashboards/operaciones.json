@@ -1,0 +1,300 @@
+{
+  "uid": "exalmar-operaciones",
+  "title": "Exalmar Operaciones",
+  "tags": [
+    "Exalmar",
+    "Fase 6",
+    "Desarrollo"
+  ],
+  "timezone": "America/Lima",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "CPU utilizada por nodo",
+      "description": "Porcentaje de CPU en uso, calculado con node-exporter.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{mode=\"idle\"}[5m])))",
+          "legendFormat": "{{instance}}",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Memoria utilizada por nodo",
+      "description": "Porcentaje calculado a partir de la memoria disponible, incluida la memoria recuperable.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)",
+          "legendFormat": "{{instance}}",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Latencia de la sonda Odoo",
+      "description": "Tiempo de una solicitud interna a /web/health desde Blackbox Exporter. Se muestran las sondas exitosas.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "probe_duration_seconds{job=\"odoo-dev\"} and on(instance) (probe_success{job=\"odoo-dev\"} == 1)",
+          "legendFormat": "Odoo desarrollo",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Errores HTTP de Odoo en 5 minutos",
+      "description": "Cuenta respuestas 4xx y 5xx registradas por Werkzeug en Odoo de desarrollo, incluso si la solicitud llegó por port-forward.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "loki",
+        "uid": "exalmar-loki"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "sum(count_over_time({namespace=\"exalmar-dev\",container=\"odoo\"} |~ `HTTP/[0-9.]+\" 4[0-9]{2} ` [5m])) or on() (0 * sum(count_over_time({namespace=\"exalmar-dev\",container=\"odoo\"}[5m])))",
+          "legendFormat": "4xx",
+          "queryType": "range",
+          "datasource": {
+            "type": "loki",
+            "uid": "exalmar-loki"
+          },
+          "refId": "A"
+        },
+        {
+          "expr": "sum(count_over_time({namespace=\"exalmar-dev\",container=\"odoo\"} |~ `HTTP/[0-9.]+\" 5[0-9]{2} ` [5m])) or on() (0 * sum(count_over_time({namespace=\"exalmar-dev\",container=\"odoo\"}[5m])))",
+          "legendFormat": "5xx",
+          "queryType": "range",
+          "datasource": {
+            "type": "loki",
+            "uid": "exalmar-loki"
+          },
+          "refId": "B"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "Disponibilidad de Odoo",
+      "description": "Porcentaje de sondas exitosas en los últimos 15 minutos, desde la red interna de Kubernetes.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "100 * avg_over_time(probe_success{job=\"odoo-dev\"}[15m])",
+          "legendFormat": "Disponibilidad",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "title": "Réplicas de Odoo en desarrollo",
+      "description": "Réplicas que Kubernetes solicita y réplicas disponibles. Sirve para registrar el escalado de la Fase 7.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "kube_deployment_spec_replicas{namespace=\"exalmar-dev\",deployment=\"odoo\"}",
+          "legendFormat": "Deseadas",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A"
+        },
+        {
+          "expr": "kube_deployment_status_replicas_available{namespace=\"exalmar-dev\",deployment=\"odoo\"}",
+          "legendFormat": "Disponibles",
+          "range": true,
+          "instant": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "B"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    }
+  ]
+}

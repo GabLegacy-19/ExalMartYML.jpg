@@ -1,0 +1,51 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: prueba-operativa
+  namespace: exalmar-carga
+  labels: {exalmar.lab/fase7: scheduler}
+spec:
+  automountServiceAccountToken: false
+  restartPolicy: Never
+  priorityClassName: exalmar-prueba-alta
+  activeDeadlineSeconds: 300
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - {key: exalmar.lab/prueba-scheduler, operator: In, values: ["true"]}
+  tolerations:
+    - {key: exalmar.lab/prueba-scheduler, operator: Equal, value: "true", effect: NoSchedule}
+  containers:
+    - name: espera
+      image: busybox:1.37.0
+      command: ["sleep", "300"]
+      resources:
+        requests: {cpu: 10m, memory: 16Mi}
+        limits: {cpu: 50m, memory: 32Mi}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: prueba-auxiliar
+  namespace: exalmar-carga
+  labels: {exalmar.lab/fase7: scheduler}
+spec:
+  automountServiceAccountToken: false
+  restartPolicy: Never
+  priorityClassName: exalmar-prueba-baja
+  activeDeadlineSeconds: 300
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - {key: exalmar.lab/prueba-scheduler, operator: In, values: ["true"]}
+  containers:
+    - name: espera
+      image: busybox:1.37.0
+      command: ["sleep", "300"]
+      resources:
+        requests: {cpu: 10m, memory: 16Mi}
+        limits: {cpu: 50m, memory: 32Mi}

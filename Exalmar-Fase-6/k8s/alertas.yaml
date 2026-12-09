@@ -1,0 +1,24 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: exalmar-alertas
+  namespace: monitoring
+  labels: {release: monitor}
+spec:
+  groups:
+    - name: exalmar.odoo-dev
+      rules:
+        - alert: ExalmarOdooDevNoDisponible
+          expr: probe_success{job="odoo-dev"} == 0
+          for: 2m
+          labels: {severity: critical, entorno: desarrollo}
+          annotations:
+            summary: "Odoo de desarrollo no supera la sonda HTTP"
+            description: "La sonda falla de forma continua durante dos minutos."
+        - alert: ExalmarOdooDevLatenciaAlta
+          expr: (probe_duration_seconds{job="odoo-dev"} > 1) and on(instance) (probe_success{job="odoo-dev"} == 1)
+          for: 3m
+          labels: {severity: warning, entorno: desarrollo}
+          annotations:
+            summary: "Respuesta lenta de la sonda de Odoo de desarrollo"
+            description: "La duración de la sonda supera el umbral de la regla durante tres minutos."

@@ -1,0 +1,19 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: odoo
+  namespace: exalmar-dev
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: {app: odoo}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: postgres
+  namespace: exalmar-dev
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: {app: postgres}

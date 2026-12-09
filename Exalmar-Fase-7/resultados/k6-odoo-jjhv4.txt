@@ -1,0 +1,199 @@
+Job: k6-odoo-jjhv4 | Nodo: control | Inicio (UTC): 2026-11-30T04:01:17Z | Objetivo: 5 iteraciones/s durante 5m
+container "k6" in pod "k6-odoo-jjhv4-r8pjn" is waiting to start: ContainerCreating
+container "k6" in pod "k6-odoo-jjhv4-r8pjn" is waiting to start: ContainerCreating
+container "k6" in pod "k6-odoo-jjhv4-r8pjn" is waiting to start: ContainerCreating
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: /prueba/carga.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 30 max VUs, 5m10s max duration (incl. graceful stop):
+              * pico: 5.00 iterations/s for 5m0s (maxVUs: 12-30, gracefulStop: 10s)
+
+
+running (0m00.6s), 01/12 VUs, 3 complete and 0 interrupted iterations
+pico   [   0% ] 01/12 VUs  0m00.6s/5m0s  5.00 iters/s
+
+running (0m01.6s), 01/12 VUs, 8 complete and 0 interrupted iterations
+pico   [   1% ] 01/12 VUs  0m01.6s/5m0s  5.00 iters/s
+
+running (0m02.6s), 03/12 VUs, 11 complete and 0 interrupted iterations
+pico   [   1% ] 03/12 VUs  0m02.6s/5m0s  5.00 iters/s
+
+running (0m03.6s), 03/12 VUs, 16 complete and 0 interrupted iterations
+pico   [   1% ] 03/12 VUs  0m03.6s/5m0s  5.00 iters/s
+
+running (0m04.6s), 02/12 VUs, 22 complete and 0 interrupted iterations
+pico   [   2% ] 02/12 VUs  0m04.6s/5m0s  5.00 iters/s
+
+running (0m05.6s), 02/12 VUs, 27 complete and 0 interrupted iterations
+pico   [   2% ] 02/12 VUs  0m05.6s/5m0s  5.00 iters/s
+
+running (0m06.6s), 01/12 VUs, 33 complete and 0 interrupted iterations
+pico   [   2% ] 01/12 VUs  0m06.6s/5m0s  5.00 iters/s
+
+running (0m07.6s), 02/12 VUs, 37 complete and 0 interrupted iterations
+pico   [   3% ] 02/12 VUs  0m07.6s/5m0s  5.00 iters/s
+
+running (0m08.6s), 02/12 VUs, 42 complete and 0 interrupted iterations
+pico   [   3% ] 02/12 VUs  0m08.6s/5m0s  5.00 iters/s
+
+running (0m09.6s), 02/12 VUs, 47 complete and 0 interrupted iterations
+pico   [   3% ] 02/12 VUs  0m09.6s/5m0s  5.00 iters/s
+
+running (0m10.6s), 02/12 VUs, 52 complete and 0 interrupted iterations
+pico   [   4% ] 02/12 VUs  0m10.6s/5m0s  5.00 iters/s
+
+running (0m11.6s), 03/12 VUs, 56 complete and 0 interrupted iterations
+pico   [   4% ] 03/12 VUs  0m11.6s/5m0s  5.00 iters/s
+
+running (0m12.6s), 02/12 VUs, 62 complete and 0 interrupted iterations
+pico   [   4% ] 02/12 VUs  0m12.6s/5m0s  5.00 iters/s
+
+running (0m13.6s), 02/12 VUs, 67 complete and 0 interrupted iterations
+pico   [   5% ] 02/12 VUs  0m13.6s/5m0s  5.00 iters/s
+
+running (0m14.6s), 01/12 VUs, 73 complete and 0 interrupted iterations
+pico   [   5% ] 01/12 VUs  0m14.6s/5m0s  5.00 iters/s
+
+running (0m15.6s), 02/12 VUs, 77 complete and 0 interrupted iterations
+pico   [   5% ] 02/12 VUs  0m15.6s/5m0s  5.00 iters/s
+
+running (0m16.6s), 06/12 VUs, 78 complete and 0 interrupted iterations
+pico   [   6% ] 06/12 VUs  0m16.6s/5m0s  5.00 iters/s
+
+running (0m17.6s), 03/12 VUs, 86 complete and 0 interrupted iterations
+pico   [   6% ] 03/12 VUs  0m17.6s/5m0s  5.00 iters/s
+
+running (0m18.6s), 01/12 VUs, 93 complete and 0 interrupted iterations
+pico   [   6% ] 01/12 VUs  0m18.6s/5m0s  5.00 iters/s
+
+running (0m19.6s), 02/12 VUs, 97 complete and 0 interrupted iterations
+pico   [   7% ] 02/12 VUs  0m19.6s/5m0s  5.00 iters/s
+
+running (0m20.6s), 02/12 VUs, 102 complete and 0 interrupted iterations
+pico   [   7% ] 02/12 VUs  0m20.6s/5m0s  5.00 iters/s
+
+running (0m21.6s), 01/12 VUs, 108 complete and 0 interrupted iterations
+pico   [   7% ] 01/12 VUs  0m21.6s/5m0s  5.00 iters/s
+
+running (0m22.6s), 02/12 VUs, 112 complete and 0 interrupted iterations
+pico   [   8% ] 02/12 VUs  0m22.6s/5m0s  5.00 iters/s
+
+running (0m23.6s), 02/12 VUs, 117 complete and 0 interrupted iterations
+pico   [   8% ] 02/12 VUs  0m23.6s/5m0s  5.00 iters/s
+
+running (0m24.6s), 02/12 VUs, 122 complete and 0 interrupted iterations
+pico   [   8% ] 02/12 VUs  0m24.6s/5m0s  5.00 iters/s
+
+running (0m25.6s), 02/12 VUs, 127 complete and 0 interrupted iterations
+pico   [   9% ] 02/12 VUs  0m25.6s/5m0s  5.00 iters/s
+
+running (0m26.6s), 02/12 VUs, 132 complete and 0 interrupted iterations
+pico   [   9% ] 02/12 VUs  0m26.6s/5m0s  5.00 iters/s
+
+running (0m27.6s), 02/12 VUs, 137 complete and 0 interrupted iterations
+pico   [   9% ] 02/12 VUs  0m27.6s/5m0s  5.00 iters/s
+
+running (0m28.6s), 01/12 VUs, 143 complete and 0 interrupted iterations
+pico   [  10% ] 01/12 VUs  0m28.6s/5m0s  5.00 iters/s
+
+running (0m29.6s), 04/12 VUs, 145 complete and 0 interrupted iterations
+pico   [  10% ] 04/12 VUs  0m29.6s/5m0s  5.00 iters/s
+
+running (0m30.6s), 02/12 VUs, 152 complete and 0 interrupted iterations
+pico   [  10% ] 02/12 VUs  0m30.6s/5m0s  5.00 iters/s
+
+running (0m31.6s), 02/12 VUs, 157 complete and 0 interrupted iterations
+pico   [  11% ] 02/12 VUs  0m31.6s/5m0s  5.00 iters/s
+
+running (0m32.6s), 03/12 VUs, 161 complete and 0 interrupted iterations
+pico   [  11% ] 03/12 VUs  0m32.6s/5m0s  5.00 iters/s
+
+running (0m33.6s), 04/12 VUs, 165 complete and 0 interrupted iterations
+pico   [  11% ] 04/12 VUs  0m33.6s/5m0s  5.00 iters/s
+
+running (0m34.6s), 05/12 VUs, 169 complete and 0 interrupted iterations
+pico   [  12% ] 05/12 VUs  0m34.6s/5m0s  5.00 iters/s
+
+running (0m35.6s), 07/12 VUs, 172 complete and 0 interrupted iterations
+pico   [  12% ] 07/12 VUs  0m35.6s/5m0s  5.00 iters/s
+
+running (0m36.6s), 08/12 VUs, 176 complete and 0 interrupted iterations
+pico   [  12% ] 08/12 VUs  0m36.6s/5m0s  5.00 iters/s
+
+running (0m37.6s), 12/13 VUs, 176 complete and 0 interrupted iterations
+pico   [  13% ] 12/13 VUs  0m37.6s/5m0s  5.00 iters/s
+
+running (0m38.6s), 14/14 VUs, 178 complete and 0 interrupted iterations
+pico   [  13% ] 14/14 VUs  0m38.6s/5m0s  5.00 iters/s
+
+running (0m39.6s), 14/16 VUs, 181 complete and 0 interrupted iterations
+pico   [  13% ] 14/16 VUs  0m39.6s/5m0s  5.00 iters/s
+
+running (0m40.6s), 17/18 VUs, 181 complete and 0 interrupted iterations
+pico   [  14% ] 17/18 VUs  0m40.6s/5m0s  5.00 iters/s
+time="2026-11-30T04:02:02Z" level=warning msg="Request Failed" error="Get \"http://odoo.exalmar-dev.svc:8069/web/login?db=exalmar_dev\": request timeout"
+time="2026-11-30T04:02:03Z" level=warning msg="Request Failed" error="Get \"http://odoo.exalmar-dev.svc:8069/web/login?db=exalmar_dev\": request timeout"
+
+running (0m41.6s), 15/19 VUs, 187 complete and 0 interrupted iterations
+pico   [  14% ] 15/19 VUs  0m41.6s/5m0s  5.00 iters/s
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✗ 'rate>0.99' rate=98.93%
+
+    dropped_iterations
+    ✗ 'count==0' count=7
+
+    http_req_duration
+    ✗ 'p(95)<800' p(95)=2.38s
+
+    http_req_failed
+    ✗ 'rate<0.01' rate=1.06%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 187    4.490943/s
+    checks_succeeded...: 98.93% 185 out of 187
+    checks_failed......: 1.06%  2 out of 187
+
+    ✗ HTTP 200 y página esperada
+      ↳  98% — ✓ 185 / ✗ 2
+
+    HTTP
+    http_req_duration..............: avg=580.01ms med=327.96ms p(95)=2.38s max=4.98s
+      { expected_response:true }...: avg=532.55ms med=326.16ms p(95)=1.4s  max=4.69s
+    http_req_failed................: 1.06%  2 out of 187
+    http_reqs......................: 187    4.490943/s
+
+    EXECUTION
+    dropped_iterations.............: 7      0.16811/s
+    iteration_duration.............: avg=611.15ms med=363.41ms p(95)=2.41s max=5s   
+    iterations.....................: 187    4.490943/s
+    vus............................: 15     min=1        max=17
+    vus_max........................: 19     min=12       max=19
+
+    NETWORK
+    data_received..................: 930 kB 22 kB/s
+    data_sent......................: 32 kB  778 B/s
+
+
+
+
+running (0m41.7s), 00/19 VUs, 187 complete and 15 interrupted iterations
+pico ✗ [  14% ] 15/19 VUs  0m41.6s/5m0s  5.00 iters/s
+time="2026-11-30T04:02:03Z" level=error msg="thresholds on metrics 'checks, dropped_iterations, http_req_duration, http_req_failed' were crossed; at least one has abortOnFail enabled, stopping test prematurely"
+Estado del Job: FailureTarget Failed  | Fin del seguimiento (UTC): 2026-11-30T04:02:07Z
+NAME            STATUS   COMPLETIONS   DURATION   AGE   CONTAINERS   IMAGES             SELECTOR
+k6-odoo-jjhv4   Failed   0/1           51s        51s   k6           grafana/k6:2.1.0   batch.kubernetes.io/controller-uid=ada338a4-ce67-4c60-8d5a-a8fb8aeaaa2a

@@ -1,0 +1,92 @@
+---
+- name: Configurar VMs de la Fase 5
+  hosts: exalmar_vm
+  become: true
+  vars:
+    ansible_python_interpreter: /usr/bin/python3
+  tasks:
+    - name: Esperar a SSH
+      ansible.builtin.wait_for_connection:
+        timeout: 180
+
+    - name: Instalar herramientas base
+      ansible.builtin.apt:
+        name: [ca-certificates, curl, git]
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+        lock_timeout: 120
+
+    - name: Instalar la clave del repositorio de Tailscale
+      ansible.builtin.get_url:
+        url: https://pkgs.tailscale.com/stable/ubuntu/noble.noarmor.gpg
+        dest: /usr/share/keyrings/tailscale-archive-keyring.gpg
+        mode: "0644"
+
+    - name: Configurar repositorio de Tailscale
+      ansible.builtin.get_url:
+        url: https://pkgs.tailscale.com/stable/ubuntu/noble.tailscale-keyring.list
+        dest: /etc/apt/sources.list.d/tailscale.list
+        mode: "0644"
+
+    - name: Instalar Tailscale
+      ansible.builtin.apt:
+        name: tailscale
+        update_cache: true
+        state: present
+        lock_timeout: 120
+
+    - name: Iniciar Tailscale
+      ansible.builtin.systemd:
+        name: tailscaled
+        enabled: true
+        state: started
+
+    - name: Configurar la VM del runner
+      when: inventory_hostname == 'exalmar-ci'
+      block:
+        - name: Validar versión de kubectl y dirección del registro
+          ansible.builtin.assert:
+            that:
+              - kubectl_version is defined
+              - kubectl_version is match('^v1\\.\\d+\\.\\d+$')
+              - registry_host is defined
+              - registry_host is match('^[a-zA-Z0-9.:-]+:[0-9]+$')
+
+        - name: Instalar Docker
+          ansible.builtin.apt:
+            name: docker.io
+            state: present
+
+        - name: Crear directorio Docker
+          ansible.builtin.file:
+            path: /etc/docker
+            state: directory
+            mode: "0755"
+
+        - name: Permitir el registro HTTP de Gitea de este laboratorio
+          ansible.builtin.copy:
+            dest: /etc/docker/daemon.json
+            content: "{{ {'insecure-registries': [registry_host]} | to_nice_json }}\n"
+            mode: "0644"
+          notify: Reiniciar Docker
+
+        - name: Dar acceso a Docker al usuario del runner
+          ansible.builtin.user:
+            name: ubuntu
+            groups: docker
+            append: true
+
+        - name: Descargar kubectl con comprobación de integridad
+          ansible.builtin.get_url:
+            url: "https://dl.k8s.io/release/{{ kubectl_version }}/bin/linux/amd64/kubectl"
+            checksum: "sha256:https://dl.k8s.io/release/{{ kubectl_version }}/bin/linux/amd64/kubectl.sha256"
+            dest: /usr/local/bin/kubectl
+            mode: "0755"
+
+  handlers:
+    - name: Reiniciar Docker
+      ansible.builtin.systemd:
+        name: docker
+        enabled: true
+        state: restarted

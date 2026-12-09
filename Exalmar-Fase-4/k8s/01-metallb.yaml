@@ -1,0 +1,23 @@
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: exalmar-servicios
+  namespace: metallb-system
+spec:
+  addresses:
+    - 10.44.20.240-10.44.20.249
+  autoAssign: false
+---
+apiVersion: metallb.io/v1beta1
+kind: L2Advertisement
+metadata:
+  name: exalmar-vlan20
+  namespace: metallb-system
+spec:
+  ipAddressPools:
+    - exalmar-servicios
+  nodeSelectors:
+    - matchLabels:
+        exalmar.lab/entrada: "true"
+  interfaces:
+    - vlan20

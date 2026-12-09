@@ -1,0 +1,6 @@
+services:
+  gitea:
+    environment:
+      SSL_CERT_FILE: /etc/exalmar-fase8/ca-bundle.crt
+    volumes:
+      - ./.fase8-gitea/ca-bundle.crt:/etc/exalmar-fase8/ca-bundle.crt:ro

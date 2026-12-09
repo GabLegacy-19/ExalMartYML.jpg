@@ -16,6 +16,8 @@ metadata:
   namespace: exalmar
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels: {app: metabase}
   template:
@@ -29,8 +31,7 @@ spec:
         fsGroup: 2000
       containers:
         - name: metabase
-          # Inges cambien por su ip si quieren ser la VM MASTER XD
-          image: 192.168.1.10:3000/exalmar/metabase-exalmar:1.0
+          image: GITEA_REGISTRY:3001/exalmar/metabase-exalmar:1.0
           ports:
             - containerPort: 3000
           resources:

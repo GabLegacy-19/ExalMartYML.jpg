@@ -1,0 +1,68 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: exalmar-dev
+  labels: {exalmar.lab/entorno: desarrollo}
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata: {name: recursos-dev, namespace: exalmar-dev}
+spec:
+  hard:
+    pods: "5"
+    requests.cpu: "1500m"
+    requests.memory: 2Gi
+    limits.cpu: "3"
+    limits.memory: 3Gi
+    persistentvolumeclaims: "3"
+    requests.storage: 6Gi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata: {name: recursos-prod, namespace: exalmar}
+spec:
+  hard:
+    pods: "15"
+    persistentvolumeclaims: "8"
+    requests.storage: 30Gi
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: ci-odoo, namespace: exalmar-dev}
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: ci-odoo, namespace: exalmar-dev}
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    resourceNames: ["odoo"]
+    verbs: ["get", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: ci-odoo, namespace: exalmar-dev}
+subjects:
+  - kind: ServiceAccount
+    name: ci-odoo
+    namespace: exalmar-dev
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: ci-odoo}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: lectores-desarrollo, namespace: exalmar-dev}
+subjects:
+  - kind: Group
+    name: exalmar-desarrollo
+    apiGroup: rbac.authorization.k8s.io
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: view}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: operadores-produccion, namespace: exalmar}
+subjects:
+  - kind: Group
+    name: exalmar-operaciones
+    apiGroup: rbac.authorization.k8s.io
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: view}

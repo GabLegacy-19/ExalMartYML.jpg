@@ -1,6 +1,6 @@
 # Se copia a /etc/rancher/k3s/registries.yaml en LAS 3 VMs.
 # Le dice a k3s que el registro de Gitea funciona por HTTP (sin certificado).
 mirrors:
-  "192.168.1.10:3000":
+  "GITEA_REGISTRY:3001":
     endpoint:
-      - "http://192.168.1.10:3000"
+      - "http://GITEA_REGISTRY:3001"

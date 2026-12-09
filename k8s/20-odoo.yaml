@@ -16,6 +16,8 @@ metadata:
   namespace: exalmar
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels: {app: odoo}
   template:
@@ -29,8 +31,7 @@ spec:
         fsGroup: 101
       containers:
         - name: odoo
-          # Inges cambien por su ip si quieren ser la VM MASTER XD
-          image: 192.168.1.10:3000/exalmar/odoo-exalmar:1.0
+          image: GITEA_REGISTRY:3001/exalmar/odoo-exalmar:1.0
           ports:
             - containerPort: 8069
           env:

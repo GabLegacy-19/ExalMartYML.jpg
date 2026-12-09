@@ -1,0 +1,78 @@
+name: Construir y desplegar Odoo en desarrollo
+on:
+  push:
+    branches: [dev]
+
+jobs:
+  odoo:
+    runs-on: exalmar-ci
+    steps:
+      - name: Construir publicar y desplegar
+        env:
+          CI_USER: ${{ secrets.CI_USER }}
+          CI_TOKEN: ${{ secrets.CI_TOKEN }}
+          REGISTRY_HOST: ${{ secrets.REGISTRY_HOST }}
+          KUBE_API: ${{ secrets.KUBE_API }}
+          KUBE_CA_B64: ${{ secrets.KUBE_CA_B64 }}
+          KUBE_TOKEN: ${{ secrets.KUBE_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          : "${CI_USER:?}" "${CI_TOKEN:?}" "${REGISTRY_HOST:?}" "${KUBE_API:?}" "${KUBE_CA_B64:?}" "${KUBE_TOKEN:?}"
+          tmp=$(mktemp -d)
+          trap 'rm -rf -- "$tmp"' EXIT
+
+          cat > "$tmp/git-askpass" <<'EOF'
+          #!/usr/bin/env bash
+          case "$1" in
+            *Username*) printf '%s\n' "$CI_USER" ;;
+            *Password*) printf '%s\n' "$CI_TOKEN" ;;
+            *) exit 1 ;;
+          esac
+          EOF
+          chmod 0700 "$tmp/git-askpass"
+
+          git_ci() {
+            LC_ALL=C GIT_TERMINAL_PROMPT=0 GIT_ASKPASS="$tmp/git-askpass" git -c credential.helper= "$@"
+          }
+          origen="${GITHUB_SERVER_URL%/}/$GITHUB_REPOSITORY.git"
+          git_ci init "$tmp/codigo"
+          git_ci -C "$tmp/codigo" fetch --depth=1 "$origen" refs/heads/dev
+          if [[ "$(git -C "$tmp/codigo" rev-parse FETCH_HEAD)" != "$GITHUB_SHA" ]]; then
+            echo "Esta corrida quedó superada por un push más reciente a dev."
+            exit 0
+          fi
+          git -C "$tmp/codigo" checkout --detach FETCH_HEAD
+
+          imagen="$REGISTRY_HOST/exalmar/odoo-exalmar:$GITHUB_SHA"
+          export DOCKER_CONFIG="$tmp/docker"
+          mkdir -m 0700 "$DOCKER_CONFIG"
+          printf '%s' "$CI_TOKEN" | docker login "$REGISTRY_HOST" -u "$CI_USER" --password-stdin
+          docker build -t "$imagen" "$tmp/codigo/odoo"
+          docker push "$imagen"
+          remoto=$(git_ci ls-remote "$origen" refs/heads/dev | cut -f1)
+          if [[ "$remoto" != "$GITHUB_SHA" ]]; then
+            echo "Se publicó la imagen. Un push más reciente se encargará del despliegue."
+            exit 0
+          fi
+
+          export KUBECONFIG="$tmp/kubeconfig"
+          printf '%s' "$KUBE_CA_B64" | base64 -d > "$tmp/ca.crt"
+          kubectl config set-cluster exalmar --server="$KUBE_API" --certificate-authority="$tmp/ca.crt"
+          kubectl config set-credentials ci-odoo --token="$KUBE_TOKEN"
+          kubectl config set-context desarrollo --cluster=exalmar --user=ci-odoo --namespace=exalmar-dev
+          kubectl config use-context desarrollo
+          kubectl set image deployment/odoo "odoo=$imagen"
+
+          for ((intento=0; intento<72; intento++)); do
+            datos=$(kubectl get deployment odoo -o jsonpath='{.spec.template.spec.containers[0].image}{" "}{.metadata.generation}{" "}{.status.observedGeneration}{" "}{.status.updatedReplicas}{" "}{.status.availableReplicas}{" "}{.status.replicas}')
+            read -r activa generacion observada nuevas disponibles total <<< "$datos"
+            if [[ "$activa" == "$imagen" && -n "$generacion" && "$generacion" == "$observada" && "$nuevas" == 1 && "$disponibles" == 1 && "$total" == 1 ]]; then
+              printf 'Odoo listo en exalmar-dev con %s\n' "$imagen"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Odoo no quedó listo dentro del plazo. Revisa los pods de exalmar-dev." >&2
+          exit 1

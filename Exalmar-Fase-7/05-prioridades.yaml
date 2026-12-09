@@ -1,0 +1,17 @@
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: exalmar-prueba-alta
+value: 1000
+globalDefault: false
+preemptionPolicy: Never
+description: Prioridad de demostración para una carga operativa.
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: exalmar-prueba-baja
+value: 100
+globalDefault: false
+preemptionPolicy: Never
+description: Prioridad de demostración para una carga auxiliar.

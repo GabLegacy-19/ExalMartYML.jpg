@@ -1,0 +1,38 @@
+discovery.kubernetes "odoo_dev" {
+  role = "pod"
+  namespaces {
+    names = ["exalmar-dev"]
+  }
+  selectors {
+    role  = "pod"
+    label = "app=odoo"
+  }
+}
+
+discovery.relabel "odoo_dev" {
+  targets = discovery.kubernetes.odoo_dev.targets
+
+  rule {
+    source_labels = ["__meta_kubernetes_namespace"]
+    target_label  = "namespace"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_name"]
+    target_label  = "pod"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_container_name"]
+    target_label  = "container"
+  }
+}
+
+loki.source.kubernetes "odoo_dev" {
+  targets    = discovery.relabel.odoo_dev.output
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki-gateway.monitoring.svc/loki/api/v1/push"
+  }
+}

@@ -1,0 +1,42 @@
+name: exalmar-fase8-identidad
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: keycloak
+      POSTGRES_DB: keycloak
+      POSTGRES_PASSWORD: ${PG_ID_PASSWORD:?Ejecuta preparar.sh}
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "keycloak", "-d", "keycloak"]
+      interval: 5s
+      timeout: 3s
+      retries: 18
+    volumes:
+      - identidad-db:/var/lib/postgresql/data
+    mem_limit: 256m
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    command: ["start"]
+    environment:
+      KC_HOSTNAME: https://${ID_IP:?Ejecuta preparar.sh}:18443
+      KC_HTTP_ENABLED: "false"
+      KC_HTTPS_KEY_STORE_FILE: /opt/keycloak/conf/fase8.p12
+      KC_HTTPS_KEY_STORE_PASSWORD: ${TLS_STORE_PASSWORD:?Ejecuta preparar.sh}
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${PG_ID_PASSWORD:?Ejecuta preparar.sh}
+      KC_CACHE: local
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin-lab
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD:?Ejecuta preparar.sh}
+    depends_on:
+      postgres: {condition: service_healthy}
+    ports:
+      - "${ID_IP}:18443:8443"
+    volumes:
+      - ./.identidad-local/server.p12:/opt/keycloak/conf/fase8.p12:ro
+    mem_limit: 1024m
+
+volumes:
+  identidad-db:

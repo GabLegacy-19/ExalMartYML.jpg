@@ -1,4 +1,8 @@
 .env
+.local
 gitea/gitea-data/
 k8s/secret.yaml
 *.log
+
+k8s/local/
+gitea/gitea-data.anterior*/

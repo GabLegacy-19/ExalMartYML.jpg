@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: odoo
+  namespace: exalmar-dev
+spec:
+  template:
+    spec:
+      containers:
+        - name: odoo
+          startupProbe:
+            httpGet: {path: /web/health, port: 8069}
+            periodSeconds: 5
+            failureThreshold: 30
+            timeoutSeconds: 3
+          readinessProbe:
+            httpGet: {path: /web/health, port: 8069}
+            periodSeconds: 5
+            failureThreshold: 3
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet: {path: /web/health, port: 8069}
+            periodSeconds: 10
+            failureThreshold: 6
+            timeoutSeconds: 3

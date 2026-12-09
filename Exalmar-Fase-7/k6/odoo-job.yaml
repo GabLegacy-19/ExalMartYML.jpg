@@ -1,0 +1,38 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  generateName: k6-odoo-
+  namespace: exalmar-carga
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 600
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels: {app: k6-odoo}
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      nodeSelector:
+        kubernetes.io/hostname: "__NODO__"
+      containers:
+        - name: k6
+          image: grafana/k6:2.1.0
+          args: ["run", "/prueba/carga.js"]
+          env:
+            - {name: DESTINO, value: odoo}
+            - {name: BASE, value: "__BASE__"}
+            - {name: RPS, value: "__RPS__"}
+            - {name: DURACION, value: "__DURACION__"}
+          resources:
+            requests: {cpu: 100m, memory: 96Mi}
+            limits: {cpu: "1", memory: 256Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - {name: script, mountPath: /prueba, readOnly: true}
+      volumes:
+        - name: script
+          configMap: {name: exalmar-k6}

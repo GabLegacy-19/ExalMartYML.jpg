@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: exalmar-loki
+  namespace: monitoring
+  labels: {grafana_datasource: "1"}
+data:
+  exalmar-loki.yaml: |
+    apiVersion: 1
+    datasources:
+      - name: Loki Exalmar
+        uid: exalmar-loki
+        type: loki
+        access: proxy
+        url: http://loki-gateway.monitoring.svc
+        editable: false

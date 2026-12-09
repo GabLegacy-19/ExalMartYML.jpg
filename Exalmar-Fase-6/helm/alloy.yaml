@@ -1,0 +1,15 @@
+controller:
+  type: deployment
+  replicas: 1
+rbac:
+  namespaces: [exalmar-dev]
+  rules:
+    - apiGroups: [""]
+      resources: [pods]
+      verbs: [get, list, watch]
+    - apiGroups: [""]
+      resources: [pods/log]
+      verbs: [get]
+alloy:
+  resources:
+    requests: {cpu: 50m, memory: 96Mi}

@@ -1,0 +1,21 @@
+http:
+  routers:
+    indicadores:
+      rule: "Path(`/indicadores`) && Method(`GET`)"
+      service: api
+      entryPoints: [lab]
+    resumenes:
+      rule: "Path(`/reportes`) && Method(`POST`)"
+      service: api
+      entryPoints: [lab]
+      middlewares: [limitar-reportes]
+  services:
+    api:
+      loadBalancer:
+        servers:
+          - url: http://api:8000
+  middlewares:
+    limitar-reportes:
+      rateLimit:
+        average: 3
+        burst: 3

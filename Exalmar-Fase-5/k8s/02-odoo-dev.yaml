@@ -1,0 +1,95 @@
+apiVersion: v1
+kind: Service
+metadata: {name: postgres, namespace: exalmar-dev}
+spec:
+  selector: {app: postgres}
+  ports: [{port: 5432, targetPort: 5432}]
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: postgres-dev, namespace: exalmar-dev}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 2Gi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: postgres, namespace: exalmar-dev}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: postgres}}
+  template:
+    metadata: {labels: {app: postgres}}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: postgres
+          image: postgres:15
+          envFrom:
+            - secretRef: {name: odoo-db}
+          env:
+            - {name: POSTGRES_DB, value: postgres}
+            - {name: PGDATA, value: /var/lib/postgresql/data/pgdata}
+          readinessProbe:
+            exec: {command: ["pg_isready", "-U", "odoo"]}
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 512Mi}
+          volumeMounts:
+            - {name: datos, mountPath: /var/lib/postgresql/data}
+      volumes:
+        - name: datos
+          persistentVolumeClaim: {claimName: postgres-dev}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: odoo-dev, namespace: exalmar-dev}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 2Gi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: odoo, namespace: exalmar-dev}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: odoo}}
+  template:
+    metadata: {labels: {app: odoo}}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      imagePullSecrets: [{name: gitea-reg}]
+      securityContext: {fsGroup: 101}
+      containers:
+        - name: odoo
+          image: GITEA_REGISTRY/exalmart/odoo-exalmar:1.0
+          ports: [{containerPort: 8069}]
+          env:
+            - {name: HOST, value: postgres}
+            - name: USER
+              valueFrom: {secretKeyRef: {name: odoo-db, key: POSTGRES_USER}}
+            - name: PASSWORD
+              valueFrom: {secretKeyRef: {name: odoo-db, key: POSTGRES_PASSWORD}}
+          readinessProbe:
+            httpGet: {path: /web/health, port: 8069}
+            periodSeconds: 5
+            failureThreshold: 6
+          resources:
+            requests: {cpu: 200m, memory: 384Mi}
+            limits: {cpu: "1", memory: 1Gi}
+          volumeMounts:
+            - {name: datos, mountPath: /var/lib/odoo}
+      volumes:
+        - name: datos
+          persistentVolumeClaim: {claimName: odoo-dev}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: odoo, namespace: exalmar-dev}
+spec:
+  selector: {app: odoo}
+  ports: [{port: 8069, targetPort: 8069}]

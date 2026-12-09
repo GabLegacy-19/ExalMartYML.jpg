@@ -1,0 +1,45 @@
+name: exalmar-fase3
+
+x-spark: &spark
+  image: exalmar-spark-fase3:3.5.9
+  build: .
+  entrypoint: []
+
+x-s3: &s3
+  S3_ENDPOINT: minio:9000
+  MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Configura el archivo .env}
+  MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Configura el archivo .env}
+
+services:
+  minio:
+    image: exalmar-minio:2025-10-15
+    build:
+      context: .
+      dockerfile: Dockerfile.minio
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment: *s3
+    volumes:
+      - ventas_data:/data
+    ports:
+      - "127.0.0.1:19001:9001"
+
+  master:
+    <<: *spark
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.master.Master", "--host", "master"]
+    ports:
+      - "127.0.0.1:18080:8080"
+
+  worker:
+    <<: *spark
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker", "--cores", "1", "--memory", "768m", "spark://master:7077"]
+    environment: *s3
+    depends_on: [master]
+
+  runner:
+    <<: *spark
+    command: ["sleep", "infinity"]
+    environment: *s3
+    depends_on: [master, minio]
+
+volumes:
+  ventas_data:
